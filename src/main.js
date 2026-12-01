@@ -32,6 +32,15 @@ const lessons = {
   'day29-fresnel-fake-glass': ['Day 29 · Fresnel & Fake Glass', () => import('./lessons/day29-fresnel-fake-glass')],
   'day30-thin-film-iridescence': ['Day 30 · Thin-Film Iridescence', () => import('./lessons/day30-thin-film-iridescence')],
   'day31-layered-iridescence': ['Day 31 · Layered Iridescence & Parallax', () => import('./lessons/day31-layered-iridescence')],
+  'day32-tangent-parallax': ['Day 32 · Tangent-Space Parallax Mapping', () => import('./lessons/day32-tangent-parallax')],
+  'day33-parallax-occlusion': ['Day 33 · Height Map & Parallax Occlusion', () => import('./lessons/day33-parallax-occlusion')],
+  'day34-sdf-raymarching': ['Day 34 · SDF Ray Marching', () => import('./lessons/day34-sdf-raymarching')],
+  'day35-sdf-boolean': ['Day 35 · SDF Boolean & Smooth Union', () => import('./lessons/day35-sdf-boolean')],
+  'day36-sdf-deformation': ['Day 36 · SDF Domain Deformation', () => import('./lessons/day36-sdf-deformation')],
+  'day37-domain-repetition': ['Day 37 · Infinite Space & Domain Repetition', () => import('./lessons/day37-domain-repetition')],
+  'day38-soft-shadows-ao': ['Day 38 · Soft Shadows & Ambient Occlusion', () => import('./lessons/day38-soft-shadows-ao')],
+  'day39-volumetric-raymarching': ['Day 39 · Volumetric Ray Marching', () => import('./lessons/day39-volumetric-raymarching')],
+  'day40-volumetric-lighting': ['Day 40 · Volumetric Lighting & Light Scattering', () => import('./lessons/day40-volumetric-lighting')],
   'week02-breathing-halo': ['Week 02 · Breathing Halo', () => import('./lessons/week02-breathing-halo')],
 }
 const requested = new URLSearchParams(location.search).get('lesson')

@@ -40,9 +40,18 @@ npm run dev
 | 29 · Fresnel & Fake Glass | 3D 구체의 법선과 시선 내적으로 테두리를 밝히고 Fresnel 지수·투명도·이중 색상 하이라이트를 비교한다. |
 | 30 · Thin-Film Iridescence | 시선 각도와 RGB 위상으로 무지갯빛을 만들고 가상 막 두께와 Fresnel 지수를 조절한다. |
 | 31 · Layered Iridescence & Parallax | 청록·보라·분홍 UV 레이어를 합성하고 가상 깊이·시차 강도·패턴 주파수·표면 반사를 비교한다. |
+| 32 · Tangent-Space Parallax Mapping | 평면 로컬 시선과 TBN을 맞춰 시차를 계산한다. 카메라·평면 회전·단일/세 레이어를 비교한다. |
+| 33 · Height Map & Parallax Occlusion | 선형 높이 맵으로 단일 샘플·Steep 반복 탐색·교차점 보간 POM을 비교한다. |
+| 34 · SDF Ray Marching | 가상 광선을 SDF 거리만큼 전진시켜 구체를 그리고 실루엣·Lambert 조명을 비교한다. |
+| 35 · SDF Boolean & Smooth Union | 두 구체의 합집합·교집합·차집합·Smooth Union을 비교하고 포인터로 간격을 바꾼다. |
+| 36 · SDF Domain Deformation | 직육면체의 샘플 좌표에 Twist·포물선 Bend를 적용하고 합성 순서·애니메이션을 비교한다. |
+| 37 · Infinite Space & Domain Repetition | XZ 기둥·XYZ 구체를 반복하고 가상 카메라 전진·Fog·셀별 높이와 색상을 조절한다. |
+| 38 · Soft Shadows & Ambient Occlusion | 광원 방향의 32단계 추가 광선으로 그림자를, 법선 방향 5개 샘플로 접촉 음영을 계산한다. |
+| 39 · Volumetric Ray Marching | 밀도장에서 Beer-Lambert 투과율과 색상을 누적하고 50/100/200단계·Noise를 비교한다. |
+| 40 · Volumetric Lighting & Light Scattering | 각 밀도 샘플에서 광원을 향해 추가 탐색하며 내부 음영·광원 방향·4/8/16단계 품질을 비교한다. |
 | Week 02 · Breathing Halo | 원 → 호흡 → 링·발광으로 확장한다. `uniform`으로 시간·마우스 좌표를 전달해 포인터 근처를 변형한다. |
 
-각 레슨은 `src/lessons/`에 있다. Day 4~31은 `index.js`가 TSL 실행본이고 GLSL 비교본이 함께 있다.
+각 레슨은 `src/lessons/`에 있다. Day 4~40은 `index.js`가 TSL 실행본이고 GLSL 비교본이 함께 있다.
 Breathing Halo는 하단에서 완성본·실습용을 선택하고 `fragment.practice.glsl`의 TODO를 채운다.
 
 ```sh
@@ -102,3 +111,53 @@ Day 25는 `?lesson=day25-bloom`, Day 26은 `?lesson=day26-chromatic-postprocessi
 Day 25 기본 Bloom 강도 .8·반경 .5·임계값 .7이다. Day 26은 Bloom 강도 .5·색수차 .025에서 시작한다. `TextureNode.sample()`로 R/G/B UV를 분리하고, 연산 결과는 `convertToTexture()`로 중간 텍스처에 저장해 Bloom → 색수차 / 색수차 → Bloom 순서를 전환한다. 가장자리 마스크는 거리 .1~.65이며 제거해 비교할 수 있다. 포인터 속도는 캔버스 내 정규화 좌표 이동량을 경과 시간으로 나눠 계산하고 영향은 최대 .04, 프레임별 `exp(-6 * deltaTime)`으로 감쇠한다(0.5초 후 약 5% 잔류). 최초 진입은 속도 계산에서 제외하고 이탈·터치 종료·취소 시 초기화한다. 강도 0과 포인터 반응 없음으로 색수차를 완전히 끈다. 초기화는 설정·포인터 영향·입자 위치·잔상을 복원한다. Day 25 GLSL은 밝기 추출·분리형 흐림·합성의 교육용 비교본이며 런타임 BloomNode의 다중 해상도 구현과 동일한 파이프라인은 아니다. Day 26 GLSL 입력에는 최종 누적 RenderTarget을 별도로 연결한다.
 
 `npm test`는 CPU Curl·경계 순환·이류 계산을 검증한다. WebGPU 브라우저에서 개발 서버의 `tests/gpu.integration.js`를 import한 뒤 `checkGPU()`와 `checkFeedback()`을 호출하면 실제 버퍼 읽기와 Half-Float 픽셀 읽기로 GPU 위치 갱신·경계·초기화 및 Ping-Pong 감쇠·Max·RGB·초기화·리사이즈를 확인할 수 있다. GLSL 비교본은 실행본에 자동 연결되지 않으며 각 파일의 uniform을 별도로 전달한다.
+
+
+Day 32~37은 다음 URL로 선택한다.
+
+| Day | lesson 값 |
+| --- | --- |
+| 32 | `day32-tangent-parallax` |
+| 33 | `day33-parallax-occlusion` |
+| 34 | `day34-sdf-raymarching` |
+| 35 | `day35-sdf-boolean` |
+| 36 | `day36-sdf-deformation` |
+| 37 | `day37-domain-repetition` |
+
+Day 32~33은 드래그·터치로 카메라를 기울이고 휠·핀치로 확대한다. 평면 회전 슬라이더로 텍스처 축과 카메라 축의 차이를 비교한다. 메시 중심에서 카메라를 향하는 벡터를 평면 로컬 공간으로 변환하며, Plane의 TBN은 단위 축이다. 분모는 `max(V.z, .2)`로 제한한다. 이는 메시 중심의 시선 근사이며 픽셀별 TBN이나 실제 메시 변형은 아니다. 시차 강도 0 또는 정면 시선에서는 UV 이동이 사라진다. 초기화는 카메라와 모든 설정을 복원한다.
+
+Day 32는 기본 강도 .08·깊이 .6이며 한 겹과 세 겹을 비교한다. 세 겹의 깊이는 .2 / 조절값 / 1이다. Day 33은 기본 강도 .05·16단계 Steep 탐색이며 단일 높이 샘플·Steep·교차 직전/직후를 보간하는 POM으로 전환한다. 단계는 4~32, 높이 데이터 보기로 샘플링을 확인한다. 두 레슨은 외부 이미지 대신 JS에서 생성한 동일한 128×128 결정 패턴을 사용한다. Height DataTexture는 NoColorSpace, Color DataTexture는 SRGBColorSpace다. 샘플링은 0~1에 제한하고 반복문 안에서는 명시적으로 LOD 0을 사용한다. 평면의 외곽 실루엣과 실제 그림자는 바뀌지 않는다.
+
+Day 34~37은 하나의 정면 Plane 위에서 가상 카메라로 Ray Marching을 수행한다. 기본 탐색은 Day 34가 64단계, 나머지가 128단계이며 64/128을 전환한다. 최대 거리는 Day 34~36이 20, Day 37이 50이다. 미도달 픽셀은 배경색이며 법선은 SDF 중앙 차분으로 구한다. 포인터 반응은 기본적으로 꺼져 있으며 켜면 마우스·터치로 Day 34 구체 위치, Day 35 간격, Day 36 휘어짐, Day 37 셀 간격을 제어한다. 일시정지는 시간 진행을 멈추고 초기화는 시간·설정·구체 위치를 복원한다.
+
+Day 34는 반지름 1이며 흰색 실루엣과 Lambert 조명을 비교한다. Day 35는 반지름 .6인 두 구체, 간격 1.3, 결합 부드러움 .4로 시작한다. Union·Intersection·Subtraction A−B·Smooth Union을 제공한다. 간격이 1.2보다 크면 교집합은 비어 있는 것이 정상이다. 이동량에는 .8을 곱한다.
+
+Day 36은 half extents (.4, 1.2, .4)의 Box를 사용한다. 기본 Twist 1.5·Bend 0이며 Bend는 `x -= k*y*y`의 포물선 변형이다. 두 변형의 적용 순서와 `sin(time*.8)` Twist를 비교한다. 변형 강도에 따른 보수적 이동 계수로 표면 건너뛰기를 줄이지만 큰 변형과 낮은 탐색 횟수에서는 미도달 영역이 생길 수 있다.
+
+Day 37은 `p - spacing * floor(p/spacing + .5)`로 음수 좌표도 대칭적으로 반복한다. 기본 셀 간격 2.5·전진 속도 1.5·Fog .08이며 XZ 기둥과 y=-2 바닥을 합성한다. 가상 카메라 X를 간격의 절반으로 설정해 기둥 사이 통로를 진행한다. XYZ 구체 모드와 Cell ID 기반 높이·색상 변화를 비교할 수 있다. XYZ 구체 모드에서는 높이 변화가 적용되지 않는다. 속도 0 또는 일시정지로 전진을 멈춘다.
+
+개발 서버에서 아래 브라우저 검증을 실행하면 Day 32~37의 실제 렌더 타깃 픽셀과 GLSL 비교본 컴파일을 확인할 수 있다. `npm test`의 CPU 테스트와는 별도다.
+
+```js
+const advanced = await import('/tests/advanced.integration.js')
+await advanced.checkAdvanced() // WebGPU (환경에 따라 WebGL fallback)
+await advanced.checkAdvanced({ forceWebGL: true })
+await advanced.checkGLSL() // Day 32~40 GLSL 비교본을 WebGL ShaderMaterial로 렌더링
+```
+
+
+Day 38~40은 `?lesson=day38-soft-shadows-ao`, `?lesson=day39-volumetric-raymarching`, `?lesson=day40-volumetric-lighting`으로 선택한다. 기준 채팅의 2026-12-01 본문은 Day 40까지이며 Day 41은 다음 수업 예고다.
+
+Day 38은 Day 37의 반복 기둥·바닥 SDF를 재사용한다. 그림자 광선은 표면에서 법선 방향으로 .01 이동한 지점에서 시작하고, 시작 거리 .02·최대 32단계·거리 10을 사용한다. `min(visibility, hardness * h / t)`로 선명도를 조절한다(기본 8, 범위 2~32). AO는 법선 방향 .05/.10/.15/.20/.25에서 예상 거리와 SDF의 차이를 가중 합산하며 가중치는 매 단계 .6배다. 그림자는 직접광에, AO는 환경광 .15에 적용한다. 두 효과를 개별적으로 켜고 끄며 접촉부를 비교한다. 기본 광원 (-.6,.8,.4)은 셰이더에서 정규화한다. 광원 X/Y 슬라이더와 포인터 반응으로 그림자 방향을 바꾸고, 전진 속도는 기본 0이다. 초기화는 광원·시간·속도·모든 설정을 복원한다.
+
+Day 39~40은 반지름 1의 밀도장 `max(1 - length(p), 0) * densityScale`을 사용한다. 기본 밀도 3, 색상 (.3,.7,1), 배경 (.01,.02,.04)이며 각 구간에서 `alpha = 1 - exp(-rho * stepSize)`, `C += T * alpha * color`, `T *= 1 - alpha`로 누적한다. 카메라 원점은 (0,0,3), 전체 탐색 거리는 5, 샘플 수는 50/100/200이다. 투과율 .01 미만에서 조기 종료한다. 밀도 0은 배경이고 샘플 수를 바꿔도 탐색 거리를 유지한다. Noise 혼합은 기본 0이며 기존 signed 3D Value Noise를 0~1로 바꿔 밀도를 변조한다. Noise 속도 0 또는 일시정지로 분포 변화를 멈춘다. 포인터 반응을 켜면 Day 39는 밀도를 조절하고 Day 40은 광원을 이동한다.
+
+Day 40은 밀도가 있는 구간에서만 추가 광원 탐색을 수행한다. 최대 거리 2를 고정하고 Light Steps 4/8/16(기본 8)로 광학적 깊이 `sum(rho * lightStepSize)`를 누적한다. `exp(-opticalDepth)`를 광원 투과율로 사용하며 볼륨 색상에 `.1 + .9 * lightT`를 곱한다. 내부 음영을 끄면 Day 39와 같은 색상 합성이다. 광원 기본값은 (-.6,.8,.5)이며 Z는 .1 이상으로 제한해 영벡터를 피한다. 두 볼륨 레슨은 중첩 반복 비용을 줄이기 위해 픽셀 비율을 1로 제한한다. 물리적 다중 산란, Phase Function, 실제 밀도 상태 저장은 포함하지 않는다. GLSL 비교본의 uniform은 각 파일 주석대로 별도로 연결한다.
+
+```js
+const lighting = await import('/tests/lighting.integration.js')
+await lighting.checkLighting() // WebGPU 또는 환경의 WebGL fallback
+await lighting.checkLighting({ forceWebGL: true })
+// 그림자/AO, 밀도 0, 샘플 수별 불투명도, Noise, 내부 음영과 광원 방향 검사
+await (await import('/tests/advanced.integration.js')).checkGLSL() // Day 32~40
+```
