@@ -3,9 +3,10 @@ import { createLabView } from './lab-view.js'
 import { createVolumeMaterial } from './volume-material.js'
 
 export async function createVolumeLesson(day) {
-  const title = day === 39 ? 'Volumetric Ray Marching' : 'Volumetric Lighting & Light Scattering'
+  const title = day === 39 ? 'Volumetric Ray Marching' : day === 40 ? 'Volumetric Lighting & Light Scattering' : 'Phase Function & Anisotropic Scattering'
   const view = await createLabView(`Day ${day} · ${title}`, day === 39
     ? 'α = 1 − exp(−밀도 × 구간 거리) · 카메라 광선의 색상과 남은 투과율을 앞에서 뒤로 누적합니다. 샘플 수를 바꿔도 전체 거리 5를 유지합니다.'
+    : day === 41 ? '빛을 마주하는 안개 · g > 0은 역광, g < 0은 정면광에서 밝아집니다. 광원 각도 0°는 구름 뒤, 180°는 카메라 쪽입니다. 자동 회전을 끄고 시점 각도와 전방·후방 혼합을 비교하세요.'
     : '각 밀도 샘플에서 광원 방향으로 거리 2를 추가 탐색해 도달하는 빛 exp(−광학적 깊이)를 계산합니다. 광원 샘플 수와 내부 음영 적용 전후를 비교하세요.')
   const lesson = createVolumeMaterial(day), u = lesson.uniforms
   const geometry = new THREE.PlaneGeometry(2, 2)
@@ -17,15 +18,23 @@ export async function createVolumeLesson(day) {
   view.select('카메라 샘플', [['100', '100 · 간격 .05'], ['50', '50 · 간격 .1'], ['200', '200 · 간격 .025']], v => { u.steps.value = Number(v) })
   view.slider('Noise 혼합', u.noiseAmount, 0, 1, .05)
   view.slider('Noise 속도', u.noiseSpeed, 0, 1, .05)
-  if (day === 40) {
-    view.select('내부 음영', [['1', '광원 탐색 켜기'], ['0', '동일한 볼륨 색상']], v => { u.lightEnabled.value = Number(v) })
+  if (day >= 40) {
+    view.select('내부 음영', [['1', '광원 탐색 켜기'], ['0', day === 41 ? '광원 감쇠만 끄기' : '동일한 볼륨 색상']], v => { u.lightEnabled.value = Number(v) })
     view.select('광원 샘플', [['8', '8 · 간격 .25'], ['4', '4 · 간격 .5'], ['16', '16 · 간격 .125']], v => { u.lightSteps.value = Number(v) })
-    for (const [axis, min, max] of [['x', -1, 1], ['y', -1, 1], ['z', .1, 1]]) {
+    if (day === 40) for (const [axis, min, max] of [['x', -1, 1], ['y', -1, 1], ['z', .1, 1]]) {
       view.slider(`광원 ${axis.toUpperCase()}`, { get value() { return u.lightDirection.value[axis] }, set value(v) { u.lightDirection.value[axis] = v } }, min, max, .05)
     }
   }
+  if (day === 41) {
+    view.slider('Anisotropy (g)', u.anisotropy, -.8, .8, .05)
+    view.slider('후방 산란 혼합 (g = -0.3)', u.backwardMix, 0, 1, .05)
+    view.slider('광원 시작 각도 (°)', u.lightAngle, -180, 180, 1)
+    view.slider('광원 높이', u.lightHeight, -1, 1, .05)
+    view.slider('시점 각도 (°)', u.viewAngle, -180, 180, 1)
+    view.select('광원 자동 회전', [['1', '켜기 · 초당 25°'], ['0', '끄기 · 시작 각도 고정']], v => { u.lightOrbit.value = Number(v) })
+  }
   let pointer = false, paused = false
-  view.select('포인터 반응', [['0', '끄기'], ['1', day === 39 ? '밀도 조절' : '광원 이동']], v => { pointer = v === '1' })
+  view.select('포인터 반응', [['0', '끄기'], ['1', day === 39 ? '밀도 조절' : day === 41 ? '시점 회전' : '광원 이동']], v => { pointer = v === '1' })
   view.button('일시정지 / 재생', () => { paused = !paused })
   view.button('초기화', () => { view.resets.forEach(fn => fn()); u.time.value = 0; paused = false })
   function setInput(name, value) {
@@ -38,6 +47,7 @@ export async function createVolumeLesson(day) {
     const x = THREE.MathUtils.clamp((event.clientX - rect.left) / rect.width, 0, 1)
     const y = THREE.MathUtils.clamp((event.clientY - rect.top) / rect.height, 0, 1)
     if (day === 39) setInput('밀도', x * 8)
+    else if (day === 41) { setInput('시점 각도 (°)', (x - .5) * 360) }
     else { setInput('광원 X', (x - .5) * 2); setInput('광원 Y', (.5 - y) * 2) }
   }
   view.canvas.style.touchAction = 'none'

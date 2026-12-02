@@ -49,6 +49,7 @@ npm run dev
 | 38 · Soft Shadows & Ambient Occlusion | 광원 방향의 32단계 추가 광선으로 그림자를, 법선 방향 5개 샘플로 접촉 음영을 계산한다. |
 | 39 · Volumetric Ray Marching | 밀도장에서 Beer-Lambert 투과율과 색상을 누적하고 50/100/200단계·Noise를 비교한다. |
 | 40 · Volumetric Lighting & Light Scattering | 각 밀도 샘플에서 광원을 향해 추가 탐색하며 내부 음영·광원 방향·4/8/16단계 품질을 비교한다. |
+| 41 · Phase Function & Anisotropic Scattering | HG 위상 함수로 관찰 방향별 산란을 계산한다. g·광원 회전·시점·전방/후방 혼합을 비교한다. |
 | Week 02 · Breathing Halo | 원 → 호흡 → 링·발광으로 확장한다. `uniform`으로 시간·마우스 좌표를 전달해 포인터 근처를 변형한다. |
 
 각 레슨은 `src/lessons/`에 있다. Day 4~40은 `index.js`가 TSL 실행본이고 GLSL 비교본이 함께 있다.
@@ -146,7 +147,7 @@ await advanced.checkGLSL() // Day 32~40 GLSL 비교본을 WebGL ShaderMaterial�
 ```
 
 
-Day 38~40은 `?lesson=day38-soft-shadows-ao`, `?lesson=day39-volumetric-raymarching`, `?lesson=day40-volumetric-lighting`으로 선택한다. 기준 채팅의 2026-12-01 본문은 Day 40까지이며 Day 41은 다음 수업 예고다.
+Day 38~40은 `?lesson=day38-soft-shadows-ao`, `?lesson=day39-volumetric-raymarching`, `?lesson=day40-volumetric-lighting`으로 선택한다. 2026-12-01 수업의 Day 38~40에 이어, 2026-12-02 첨부 수업으로 Day 41을 추가했다.
 
 Day 38은 Day 37의 반복 기둥·바닥 SDF를 재사용한다. 그림자 광선은 표면에서 법선 방향으로 .01 이동한 지점에서 시작하고, 시작 거리 .02·최대 32단계·거리 10을 사용한다. `min(visibility, hardness * h / t)`로 선명도를 조절한다(기본 8, 범위 2~32). AO는 법선 방향 .05/.10/.15/.20/.25에서 예상 거리와 SDF의 차이를 가중 합산하며 가중치는 매 단계 .6배다. 그림자는 직접광에, AO는 환경광 .15에 적용한다. 두 효과를 개별적으로 켜고 끄며 접촉부를 비교한다. 기본 광원 (-.6,.8,.4)은 셰이더에서 정규화한다. 광원 X/Y 슬라이더와 포인터 반응으로 그림자 방향을 바꾸고, 전진 속도는 기본 0이다. 초기화는 광원·시간·속도·모든 설정을 복원한다.
 
@@ -161,3 +162,9 @@ await lighting.checkLighting({ forceWebGL: true })
 // 그림자/AO, 밀도 0, 샘플 수별 불투명도, Noise, 내부 음영과 광원 방향 검사
 await (await import('/tests/advanced.integration.js')).checkGLSL() // Day 32~40
 ```
+
+Day 41은 `?lesson=day41-anisotropic-scattering`에서 선택한다. Day 40의 밀도장·Beer–Lambert 합성·광원 탐색을 재사용하고, 상대 HG 위상 함수 `(1 - g²) / max(1 + g² - 2g cosθ, .0001)^1.5`를 적용한다. `rd`는 카메라에서 안개로, `lightDir`은 샘플에서 광원으로 향한다. 따라서 `dot(rd, lightDir)`가 +1에 가까운 역광에서 양수 g의 전방 산란이 강해진다.
+
+기본 g는 .5이며 -.8~.8을 조절한다. g = -.6 / 0 / .6을 비교하고, 광원 자동 회전을 끈 뒤 시작 각도를 0°(구름 뒤)와 180°(카메라 쪽)로 바꿔 본다. 자동 회전은 초당 25°이며 일시정지로 멈춘다. 광원 높이 기본값은 .2다. 시점 각도와 포인터 반응으로 카메라를 구름 주위로 회전시킬 수도 있다. 전방/후방 혼합은 `mix(HG(cosθ, g), HG(cosθ, -.3), 후방 비율)`이고 기본 비율은 0이다. 실습 C는 g = .6, 후방 비율 = .25로 설정한다.
+
+표시용 산란 강도는 혼합 후 최대 5로 제한하고 `.08 + .5 * lightT * phase`를 볼륨 색상에 곱한다. `4π` 정규화를 생략한 시각적 비교이며 물리적 다중 산란 모델은 아니다. 내부 음영을 끄면 광원 감쇠만 제거하며 위상 함수는 유지한다. 초기화는 시간·광원·시점·모든 조절값을 복원한다. GLSL 비교본에는 파일 주석의 uniform을 별도로 연결한다. 기존 `checkGLSL()` 검사 대상도 Day 41까지 확장했다. 이번 작업에서는 브라우저 실행 검증을 생략했다.

@@ -41,6 +41,7 @@ const lessons = {
   'day38-soft-shadows-ao': ['Day 38 · Soft Shadows & Ambient Occlusion', () => import('./lessons/day38-soft-shadows-ao')],
   'day39-volumetric-raymarching': ['Day 39 · Volumetric Ray Marching', () => import('./lessons/day39-volumetric-raymarching')],
   'day40-volumetric-lighting': ['Day 40 · Volumetric Lighting & Light Scattering', () => import('./lessons/day40-volumetric-lighting')],
+  'day41-anisotropic-scattering': ['Day 41 · Phase Function & Anisotropic Scattering', () => import('./lessons/day41-anisotropic-scattering')],
   'week02-breathing-halo': ['Week 02 · Breathing Halo', () => import('./lessons/week02-breathing-halo')],
 }
 const requested = new URLSearchParams(location.search).get('lesson')

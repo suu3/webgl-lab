@@ -84,10 +84,10 @@ export async function checkGLSL() {
   renderer.debug.onShaderError = (gl, program, vertex, fragment) => {
     errors.push([gl.getProgramInfoLog(program), gl.getShaderInfoLog(vertex), gl.getShaderInfoLog(fragment)].join('\n'))
   }
-  const shaders = import.meta.glob(['../src/lessons/day3{2,3,4,5,6,7,8,9}-*/*.glsl', '../src/lessons/day40-*/*.glsl'], { query: '?raw', import: 'default' })
+  const shaders = import.meta.glob(['../src/lessons/day3{2,3,4,5,6,7,8,9}-*/*.glsl', '../src/lessons/day4{0,1}-*/*.glsl'], { query: '?raw', import: 'default' })
   const results = []
   try {
-    for (const day of [32, 33, 34, 35, 36, 37, 38, 39, 40]) {
+    for (const day of [32, 33, 34, 35, 36, 37, 38, 39, 40, 41]) {
       const lesson = day < 34 ? createParallaxMaterial(day) : day < 39 ? createRaymarchMaterial(day) : createVolumeMaterial(day)
       const uniforms = Object.fromEntries(Object.entries(lesson.uniforms).map(([key, node]) => [
         `u${key[0].toUpperCase()}${key.slice(1)}`, { value: node.value },
