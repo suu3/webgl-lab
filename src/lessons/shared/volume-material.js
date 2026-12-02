@@ -1,5 +1,5 @@
 import * as THREE from 'three/webgpu'
-import { Fn, Loop, If, Break, uv, vec3, float, uniform, length, normalize, max, min, mix, exp, dot, clamp, pow, sin, cos } from 'three/tsl'
+import { Fn, Loop, If, Break, uv, vec3, float, uniform, length, normalize, max, min, mix, exp, dot, clamp, pow, sin, cos, abs, smoothstep, step } from 'three/tsl'
 import { noise3D } from './noise.js'
 
 // Relative HG: isotropic scattering is 1. The physical form includes 1 / (4π).
@@ -21,19 +21,38 @@ export function createVolumeMaterial(day) {
     lightAngle: uniform(0), lightHeight: uniform(.2), lightOrbit: uniform(1),
     viewAngle: uniform(0),
   })
+  if (day === 42) Object.assign(uniforms, {
+    densityScale: uniform(.8), noiseAmount: uniform(.35),
+    lightDirection: uniform(new THREE.Vector3(-.6, .35, 1)),
+    anisotropy: uniform(.5), windowWidth: uniform(.3), windowHeight: uniform(.5),
+    frameEnabled: uniform(0), visibilityEnabled: uniform(1),
+  })
   const u = uniforms
   const densityField = Fn(([p]) => {
-    const density = max(float(1).sub(length(p)), 0).mul(u.densityScale).toVar()
+    const shape = day === 42
+      ? smoothstep(-.1, 0, max(max(abs(p.x).sub(1.5), abs(p.y).sub(1.5)), abs(p.z).sub(1))).oneMinus()
+      : max(float(1).sub(length(p)), 0)
+    const density = shape.mul(u.densityScale).toVar()
     If(u.noiseAmount.greaterThan(0), () => {
       const noise = noise3D(p.mul(4).add(vec3(0, u.time.mul(u.noiseSpeed), 0))).mul(.5).add(.5)
       density.mulAssign(mix(float(1), noise, u.noiseAmount))
     })
     return density
   })
+  // All fog lies behind z=1.5; L points from each sample toward the source.
+  const windowVisibility = day === 42 ? Fn(([p, light]) => {
+    const t = float(1.5).sub(p.z).div(max(light.z, .0001))
+    const q = p.add(light.mul(t))
+    const maskX = smoothstep(u.windowWidth.sub(.02), u.windowWidth, abs(q.x)).oneMinus()
+    const maskY = smoothstep(u.windowHeight.sub(.02), u.windowHeight, abs(q.y)).oneMinus()
+    const frame = smoothstep(.02, .03, abs(q.x)).mul(smoothstep(.02, .03, abs(q.y)))
+    return maskX.mul(maskY).mul(mix(float(1), frame, u.frameEnabled))
+      .mul(step(.0001, light.z)).mul(step(.0001, t))
+  }) : null
   const lightMarch = Fn(([p, light]) => {
     const opticalDepth = float(0).toVar()
-    // 샘플 수가 바뀌어도 광원 탐색 거리는 2로 유지한다.
-    const stepSize = float(2).div(u.lightSteps)
+    // Day 42의 박스 안개는 거리 5, 기존 구름은 거리 2를 탐색한다.
+    const stepSize = float(day === 42 ? 5 : 2).div(u.lightSteps)
     Loop(16, ({ i }) => {
       If(float(i).greaterThanEqual(u.lightSteps), () => { Break() })
       const travel = float(i).add(.5).mul(stepSize)
@@ -50,9 +69,13 @@ export function createVolumeMaterial(day) {
       origin = vec3(s.mul(3), 0, c.mul(3))
       direction = normalize(vec3(screen.x.mul(c).sub(s), screen.y, screen.x.mul(s).negate().sub(c)))
     }
+    if (day === 42) {
+      origin = vec3(0, 0, -3)
+      direction = normalize(vec3(screen, 1))
+    }
     const accumulated = vec3(0).toVar(), transmittance = float(1).toVar()
-    // View Ray도 전체 거리 5를 고정한다. 표면 SDF 이동과 다르다.
-    const stepSize = float(5).div(u.steps)
+    // View Ray도 샘플 수와 무관하게 전체 거리(기존 5, Day 42는 6)를 고정한다.
+    const stepSize = float(day === 42 ? 6 : 5).div(u.steps)
     let light = normalize(u.lightDirection)
     let phase
     if (day === 41) {
@@ -63,6 +86,7 @@ export function createVolumeMaterial(day) {
       const cosTheta = clamp(dot(direction, light), -1, 1)
       phase = min(mix(phaseHG(cosTheta, u.anisotropy), phaseHG(cosTheta, float(-.3)), u.backwardMix), 5)
     }
+    if (day === 42) phase = min(phaseHG(clamp(dot(direction, light), -1, 1), u.anisotropy), 5)
     Loop(200, ({ i }) => {
       If(float(i).greaterThanEqual(u.steps), () => { Break() })
       const travel = float(i).add(.5).mul(stepSize)
@@ -81,12 +105,18 @@ export function createVolumeMaterial(day) {
           If(u.lightEnabled.greaterThan(.5), () => { lightT.assign(lightMarch(p, light)) })
           illumination.assign(lightT.mul(phase).mul(.5).add(.08))
         }
-        accumulated.addAssign(vec3(.3, .7, 1).mul(illumination).mul(transmittance).mul(alpha))
+        if (day === 42) {
+          const visibility = float(1).toVar(), lightT = float(1).toVar()
+          If(u.visibilityEnabled.greaterThan(.5), () => { visibility.assign(windowVisibility(p, light)) })
+          If(u.lightEnabled.greaterThan(.5), () => { lightT.assign(lightMarch(p, light)) })
+          illumination.assign(lightT.mul(phase).mul(visibility).mul(.5).add(.02))
+        }
+        accumulated.addAssign((day === 42 ? vec3(1, .82, .55) : vec3(.3, .7, 1)).mul(illumination).mul(transmittance).mul(alpha))
         transmittance.mulAssign(alpha.oneMinus())
       })
       If(transmittance.lessThan(.01), () => { Break() })
     })
-    return accumulated.add(vec3(.01, .02, .04).mul(transmittance))
+    return accumulated.add((day === 42 ? vec3(.003, .004, .008) : vec3(.01, .02, .04)).mul(transmittance))
   })()
   return { material, uniforms, dispose() { material.dispose() } }
 }

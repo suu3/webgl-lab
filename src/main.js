@@ -42,6 +42,7 @@ const lessons = {
   'day39-volumetric-raymarching': ['Day 39 · Volumetric Ray Marching', () => import('./lessons/day39-volumetric-raymarching')],
   'day40-volumetric-lighting': ['Day 40 · Volumetric Lighting & Light Scattering', () => import('./lessons/day40-volumetric-lighting')],
   'day41-anisotropic-scattering': ['Day 41 · Phase Function & Anisotropic Scattering', () => import('./lessons/day41-anisotropic-scattering')],
+  'day42-volumetric-god-rays': ['Day 42 · Volumetric God Rays & Light Shafts', () => import('./lessons/day42-volumetric-god-rays')],
   'week02-breathing-halo': ['Week 02 · Breathing Halo', () => import('./lessons/week02-breathing-halo')],
 }
 const requested = new URLSearchParams(location.search).get('lesson')
