@@ -51,9 +51,10 @@ npm run dev
 | 40 · Volumetric Lighting & Light Scattering | 각 밀도 샘플에서 광원을 향해 추가 탐색하며 내부 음영·광원 방향·4/8/16단계 품질을 비교한다. |
 | 41 · Phase Function & Anisotropic Scattering | HG 위상 함수로 관찰 방향별 산란을 계산한다. g·광원 회전·시점·전방/후방 혼합을 비교한다. |
 | 42 · Volumetric God Rays & Light Shafts | 박스 안개에 창문 가시성을 곱해 빛기둥을 만든다. 창문 크기·십자 창틀·광원 방향·움직이는 먼지를 비교한다. |
+| 43 · Temporal Feedback & Ping-Pong Buffer | 두 Render Target에 이전 색상을 저장하고 잉크·Decay·UV 이동·회전을 누적한다. |
 | Week 02 · Breathing Halo | 원 → 호흡 → 링·발광으로 확장한다. `uniform`으로 시간·마우스 좌표를 전달해 포인터 근처를 변형한다. |
 
-각 레슨은 `src/lessons/`에 있다. Day 4~42는 `index.js`가 TSL 실행본이고 GLSL 비교본이 함께 있다.
+각 레슨은 `src/lessons/`에 있다. Day 4~43은 `index.js`가 TSL 실행본이고 GLSL 비교본이 함께 있다.
 Breathing Halo는 하단에서 완성본·실습용을 선택하고 `fragment.practice.glsl`의 TODO를 채운다.
 
 ```sh
@@ -176,3 +177,12 @@ Day 42는 `?lesson=day42-volumetric-god-rays`에서 선택한다. `z=1.5`의 가
 기본 밀도 .8·창문 반너비 .3·반높이 .5·광원 방향 (-.6,.35,1)·g .5·Noise 혼합 .35·속도 .3이다. 창문 크기를 0으로 줄이면 직접광이 차단되고 주변광 .02는 남는다. 십자 창틀은 교차점의 X/Y 중앙을 차폐해 통로를 네 개로 나누며, 창문 차폐를 끄면 전체 조명과 비교할 수 있다. 광원 Z는 .1~1로 제한해 벽을 향하는 방향을 유지한다. 포인터·터치 반응을 켜면 광원 X/Y를 조절한다. Noise는 기존 signed 3D Value Noise를 사용하며 별도 입자 메시가 아니다. 시선 탐색 거리 6, 광원 탐색 거리 5를 샘플 수와 무관하게 유지한다. 내부 음영을 꺼도 창문 차폐와 위상 함수는 유지한다. 일시정지는 먼지의 시간만 멈추며 초기화는 시간과 모든 제어값을 복원한다.
 
 위상 함수는 Day 41과 같은 상대 HG이며 최대 5로 제한한다. 실행본은 기존 WebGPURenderer + TSL이며 GLSL 비교본은 uniform을 별도로 연결한다. `checkGodRays()`는 실제 렌더 타깃 픽셀로 창문 닫기·창틀 차폐·광원 이동·시간에 따른 먼지·밀도 0을 검사한다. `checkGLSL()`에도 Day 42를 포함한다. 텍스트 마스크를 사용하는 〈빛의 검열〉은 후속 응용 아이디어다.
+
+
+Day 43은 `?lesson=day43-temporal-feedback`에서 선택한다. 두 Half-Float Render Target을 검은색으로 초기화하고, Feedback Scene에서 이전 텍스처 × Decay + 현재 브러시를 다른 타깃에 기록한다. Display Scene은 방금 쓴 텍스처를 표시한다. 두 Scene과 Plane은 하나의 OrthographicCamera를 공유하며, 매 프레임 읽기/쓰기 타깃을 교환한다. Day 24의 입자 입력 타깃과 달리 브러시를 직접 합성하므로 Render Target은 두 개다.
+
+기본 Decay .98·브러시 안쪽 반지름 .01/바깥 .04·잉크 RGB (.2,.5,1)이다. 마우스가 Canvas 안에서 한 번 움직이면 정지 상태에서도 잉크가 쌓이며, 이탈·창 포커스 상실·터치 종료/취소 시 입력을 멈춘다. 중앙에 잉크 버튼으로 키보드 입력도 가능하다. Decay .9~.995와 이전 UV Y 이동 ±.005·회전 ±.02rad를 조절한다. UV 이동/회전은 현재 브러시가 아닌 과거 텍스처에만 적용한다. 양의 Y 샘플 오프셋은 흔적을 화면 아래로, 양의 샘플 회전은 흔적을 시계 방향으로 이동시킨다. 화면 밖 샘플은 검은색으로 처리해 가장자리 색상이 늘어지는 것을 막는다.
+
+제어값은 60FPS 기준이며 `pow(decay, dt*60)`으로 감쇠하고 입력·UV 이동·회전도 경과 시간으로 보정한다. UV 재샘플링의 보간 때문에 이동/회전 결과가 모든 프레임률에서 정확히 같지는 않다. 누적은 선형 공간에서 최대 8로 제한하고 화면에서만 색 공간을 변환한다. 일시정지는 누적과 이동을 멈추며, 잔상 지우기는 정지 상태에서도 두 버퍼를 지운다. 초기화는 제어값·입력·누적을 복원하고 해상도가 바뀌면 잔상을 지운다. 이번 레슨은 확산·Bloom을 포함하지 않으며 주변 픽셀 확산과 흐름장은 Day 44의 주제다.
+
+`tests/temporal.integration.js`의 `checkTemporal()`은 실제 Half-Float 픽셀로 초기화·잉크 입력·.98 감쇠·시간 보정·UV 이동/회전·지우기·리사이즈를 검사한다. `fragment.glsl`은 선형 Feedback 패스의 비교본으로 uniform과 별도 타깃 교환 루프를 직접 연결하며, 화면 출력 패스에서만 색 공간 변환을 적용한다.
