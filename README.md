@@ -52,6 +52,7 @@ npm run dev
 | 41 · Phase Function & Anisotropic Scattering | HG 위상 함수로 관찰 방향별 산란을 계산한다. g·광원 회전·시점·전방/후방 혼합을 비교한다. |
 | 42 · Volumetric God Rays & Light Shafts | 박스 안개에 창문 가시성을 곱해 빛기둥을 만든다. 창문 크기·십자 창틀·광원 방향·움직이는 먼지를 비교한다. |
 | 43 · Temporal Feedback & Ping-Pong Buffer | 두 Render Target에 이전 색상을 저장하고 잉크·Decay·UV 이동·회전을 누적한다. |
+| 12.29 · Anisotropic Diffraction Grating | 구면의 홈 방향과 격자 간격에 따라 달라지는 RGB 회절 무늬를 관찰한다. |
 | Week 02 · Breathing Halo | 원 → 호흡 → 링·발광으로 확장한다. `uniform`으로 시간·마우스 좌표를 전달해 포인터 근처를 변형한다. |
 
 각 레슨은 `src/lessons/`에 있다. Day 4~43은 `index.js`가 TSL 실행본이고 GLSL 비교본이 함께 있다.
@@ -186,3 +187,22 @@ Day 43은 `?lesson=day43-temporal-feedback`에서 선택한다. 두 Half-Float R
 제어값은 60FPS 기준이며 `pow(decay, dt*60)`으로 감쇠하고 입력·UV 이동·회전도 경과 시간으로 보정한다. UV 재샘플링의 보간 때문에 이동/회전 결과가 모든 프레임률에서 정확히 같지는 않다. 누적은 선형 공간에서 최대 8로 제한하고 화면에서만 색 공간을 변환한다. 일시정지는 누적과 이동을 멈추며, 잔상 지우기는 정지 상태에서도 두 버퍼를 지운다. 초기화는 제어값·입력·누적을 복원하고 해상도가 바뀌면 잔상을 지운다. 이번 레슨은 확산·Bloom을 포함하지 않으며 주변 픽셀 확산과 흐름장은 Day 44의 주제다.
 
 `tests/temporal.integration.js`의 `checkTemporal()`은 실제 Half-Float 픽셀로 초기화·잉크 입력·.98 감쇠·시간 보정·UV 이동/회전·지우기·리사이즈를 검사한다. `fragment.glsl`은 선형 Feedback 패스의 비교본으로 uniform과 별도 타깃 교환 루프를 직접 연결하며, 화면 출력 패스에서만 색 공간 변환을 적용한다.
+
+## 2026.12.29 · Anisotropic Diffraction Grating
+
+[공유 레슨](https://chatgpt.com/share/6b34224b-0fb0-83ee-9530-34e552598bec)의 Day 번호가 미정이라 날짜로 등록했다. 개발 서버에서 `?lesson=anisotropic-diffraction-grating`을 연다. 구체를 드래그하면 시점이 바뀌고 휠·핀치로 확대할 수 있다. 초기화는 시점과 슬라이더를 함께 복원한다.
+
+1. 홈 각도를 0°에서 90°로 바꾼다. 0°에서는 홈이 경선을 따라가며 색이 가로 방향으로 변한다. 90°에서는 색이 세로 방향으로 변한다.
+2. 격자 간격을 800 → 1600 → 3200 nm로 늘린다. 같은 각도 범위 안에서 밝은 띠가 더 자주 반복된다.
+3. 이방성을 0으로 낮춰 홈 방향으로 퍼지는 빛을 관찰한다. 이때도 홈을 가로지르는 방향의 색 분리는 남는다. 회절 강도를 0으로 낮추면 바탕 금속만 남는다.
+4. 광원 방위각을 바꾸며 세 색이 겹쳐 흰색으로 보이는 0차 반사 위치를 찾는다.
+
+월드 공간에서 표면에서 광원과 카메라로 향하는 단위 벡터를 L, V로 둔다. 홈에 수직인 접선 A와 홈을 따르는 접선 G를 만든다. 광로차를 `간격 × abs(dot(L + V, A))`로 두고, 650·530·460 nm 각각의 정수배 근처에서 밝아지도록 코사인 곡선을 사용한다. `exp(-12 × 이방성 × dot(L + V, G)²)`로 홈 방향의 어긋남에 따라 감쇠한다. RGB 세 파장에 기반한 시각적 근사이며 극점에서는 접선이 불안정해 회절광을 줄인다.
+
+실행본은 Three.js TSL이고 GLSL 비교본은 ShaderMaterial용이다. 개발 서버의 브라우저 콘솔에서 아래 두 검사를 실행하면 각 슬라이더가 실제 픽셀을 바꾸는지 확인하고 기본 화면을 GLSL과 비교한다.
+
+```js
+const { checkGrating } = await import('/tests/grating.integration.js')
+await checkGrating()
+await checkGrating({ forceWebGL: true })
+```
