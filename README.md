@@ -71,6 +71,7 @@ npm run dev
 | Day 60 · Superellipse Morphing & Lamé Curves | 마우스를 좌우로 움직여 지수 n을 1에서 8로 바꿉니다. 마름모와 원, 둥근 사각형의 축 반경을 비교하세요. `?lesson=day60-superellipse` |
 | Day 61 · Gaussian Wave Packets & Interference | 부호가 있는 두 파동을 합친 뒤 제곱합니다. 발원지를 겹치고 위상을 180° 바꿔 상쇄를 확인하세요. `?lesson=day61-wave-packets` |
 | 12.29 · Anisotropic Diffraction Grating | 두 축에 투영한 UV로 가우시안 광택과 코사인 팔레트를 합성합니다. 마우스를 움직이며 결의 방향과 곡률을 바꿔 보세요. `?lesson=directional-diffraction` |
+| 12.30 · Jacobian & Local Area Distortion | 국소 면적 변화에 따른 집광과 RGB 분리를 관찰하고 해석식과 중앙차분을 비교한다. `?lesson=jacobian` |
 | 응용 · 구면 회절 격자 | 구면의 홈 방향과 격자 간격에 따라 달라지는 RGB 회절 무늬를 관찰한다. |
 | Week 02 · Breathing Halo | 원 → 호흡 → 링·발광으로 확장한다. `uniform`으로 시간·마우스 좌표를 전달해 포인터 근처를 변형한다. |
 
@@ -250,6 +251,14 @@ await checkDecember()
 await checkDecember({ forceWebGL: true })
 await checkDecemberGLSL()
 ```
+
+## 2026.12.30 · Jacobian & Local Area Distortion
+
+회차 확정 전이라 날짜로 등록했다. `?lesson=jacobian`에서 포인터를 옮기면 [TSL 실습](src/lessons/december/jacobian.js)이 격자의 샘플 좌표를 바꾼다. 중심으로부터의 벡터 p, 강도 k, 반경 R에 대해 `t = dot(p,p)/R²`, `s = 1 − k exp(−t)`로 놓고 `mouse + p s`를 샘플링한다. 접선과 반지름 방향의 배율을 곱한 `detJ = s (s + 2 k t exp(−t))`가 국소 면적과 방향을 나타낸다. 빛의 집중은 `1/max(|detJ|, 0.1)`을 이용한 시각적 근사다.
+
+1. **면적 변화**에서 강도 0은 균일하다. 기본 강도 0.55에서는 중심 면적비가 0.2025가 된다. 강도를 1보다 크게 올리면 방향이 뒤집힌 분홍색 고리가 나타난다.
+2. **RGB 분리**에서 채널별 강도 차를 0과 0.04로 바꿔 격자 경계를 비교한다.
+3. **행렬식**을 중앙차분으로 바꾸면 가로·세로로 ±h 떨어진 네 점에서 변환을 평가한다. **절대 오차 ×100**에서 h를 0.001에서 0.05로 늘리며 두 방식의 차이를 관찰한다.
 
 ## 응용 · 구면 회절 격자
 

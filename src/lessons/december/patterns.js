@@ -29,14 +29,14 @@ export function patterns(ctx) {
     const ink = smoothstep(.75, .98, sin(dot(q, vec2(80, 20))).mul(.5).add(.5))
     return { color: mix(tint(ink), vec3(v.mul(.35).add(.5), .5), choice('표시', '잉크', '속도장')) }
   }
-  if (day === 54 || day === 55 || day === 'foil') return metal(ctx, d)
+  if (day === 54 || day === 55 || day === 'directional-diffraction') return metal(ctx, d)
   if (day === 60) return superellipse(ctx)
   if (day === 61) return waves(ctx, d)
   return periodic(ctx, d)
 }
 
 function metal({ day, p, slider }, d) {
-  const angle = slider('결 각도 (°)', day === 'foil' ? 45 : 0, -180, 180, 1).mul(Math.PI / 180)
+  const angle = slider('결 각도 (°)', day === 'directional-diffraction' ? 45 : 0, -180, 180, 1).mul(Math.PI / 180)
   const bend = slider('곡률', day === 54 ? .4 : 0, 0, 1)
   const theta = angle.add(sin(p.y.mul(18)).mul(bend))
   const t = vec2(cos(theta), sin(theta)), b = vec2(t.y.negate(), t.x)

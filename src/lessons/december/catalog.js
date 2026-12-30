@@ -18,4 +18,5 @@ export const catalog = [
   ["day60-superellipse", "Day 60 · Superellipse Morphing & Lamé Curves", "마우스를 좌우로 움직여 지수 n을 1에서 8로 바꿉니다. 마름모와 원, 둥근 사각형의 축 반경을 비교하세요."],
   ["day61-wave-packets", "Day 61 · Gaussian Wave Packets & Interference", "부호가 있는 두 파동을 합친 뒤 제곱합니다. 발원지를 겹치고 위상을 180° 바꿔 상쇄를 확인하세요."],
   ["directional-diffraction", "12.29 · Anisotropic Diffraction Grating", "두 축에 투영한 UV로 가우시안 광택과 코사인 팔레트를 합성합니다. 마우스를 움직이며 결의 방향과 곡률을 바꿔 보세요."],
+  ["jacobian", "12.30 · Jacobian & Local Area Distortion", "포인터로 격자를 변형하세요. 면적 변화에서 청록은 압축, 주황은 팽창, 분홍은 방향 반전입니다. 차분 간격을 키우며 절대 오차를 비교하세요."],
 ]

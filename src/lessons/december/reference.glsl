@@ -113,3 +113,37 @@ vec3 directional(vec2 p, vec2 mouse, float angle, float anisotropy, float freque
   vec3 spectrum = .5 + .5*cos(u*frequency + 2.*v + vec3(0.,2.094395,4.18879));
   return .045 + highlight*(.15 + strength*spectrum);
 }
+
+// 12.30: compare tangential × radial scale with a centered difference.
+vec2 membrane(vec2 d, float k, float r2) {
+  return d * (1. - k * exp(-dot(d,d) / r2));
+}
+float membraneGrid(vec2 p) {
+  vec2 lines = abs(cos(70. * p));
+  return pow(max(lines.x, lines.y), 24.);
+}
+vec3 jacobianView(vec2 p, vec2 mouse, float k, float radius, float h,
+                  float spread, bool numerical, int mode) {
+  vec2 d = p - mouse, x = vec2(h, 0.), y = x.yx;
+  float r2 = radius * radius, t = dot(d,d) / r2;
+  float e = exp(-t), s = 1. - k * e;
+  float analytic = s * (s + 2. * k * e * t);
+  vec2 dx = (membrane(d+x,k,r2) - membrane(d-x,k,r2)) / (2.*h);
+  vec2 dy = (membrane(d+y,k,r2) - membrane(d-y,k,r2)) / (2.*h);
+  float estimate = dx.x * dy.y - dx.y * dy.x;
+  float detJ = numerical ? estimate : analytic;
+  float glow = clamp((1. / max(abs(detJ), .1) - 1.) * .6, 0., 1.);
+  vec3 base = vec3(.025,.035,.07);
+  vec2 q = mouse + d*s, shift = d*e*spread;
+  float g = membraneGrid(q);
+  vec3 surface = base + g * vec3(.09,.13,.19);
+  if (mode == 1) return surface;
+  if (mode == 2) {
+    if (detJ < 0.) return vec3(1.,.04,.46);
+    vec3 tint = detJ < 1. ? vec3(.08,.75,1.) : vec3(1.,.37,.06);
+    return mix(base, tint, min(3.*abs(1.-detJ), 1.));
+  }
+  if (mode == 3) return base + .85*vec3(membraneGrid(q+shift),g,membraneGrid(q-shift));
+  if (mode == 4) return vec3(min(100.*abs(estimate-analytic), 1.));
+  return surface + glow * vec3(.55,.76,.85);
+}

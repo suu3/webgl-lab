@@ -36,6 +36,29 @@ export async function checkDecember({ forceWebGL = false } = {}) {
         lesson.tick?.(1 / 6)
         time.value += .2
         if (difference(baseline, await capture()) < 100) throw Error(id + ': no change')
+        if (id === 'jacobian') {
+          mouse.value.set(.5, .5)
+          const mode = modes.get('표시')
+          mode(2)
+          const area = await capture()
+          const center = (64 * 128 + 64) * 3
+          if (area[center + 2] < 240 || area[center + 36 * 3] < 60) throw Error('Missing compression or expansion')
+          modes.get('행렬식')(1)
+          if (difference(area, await capture()) / area.length > 1) throw Error('Jacobian estimate mismatch')
+          mode(4)
+          const fine = await capture()
+          controls.get('차분 간격').value = .05
+          const coarse = await capture()
+          if (fine[center] >= coarse[center] || coarse[center] < 100) throw Error('Unexpected difference error')
+          mode(3)
+          const separated = await capture()
+          controls.get('RGB 강도 차').value = 0
+          if (difference(separated, await capture()) < 5000) throw Error('No chromatic separation')
+          controls.get('압축 강도').value = 0
+          mode(2)
+          const flat = await capture()
+          if (!flat.every((v, i) => v === flat[i % 3])) throw Error('Identity warp changed area')
+        }
         if (id.startsWith('day47')) {
           buttons.get('글라이더')()
           const live = pixels => Array.from(pixels).flatMap((v, i) => i % 3 === 1 && v > 100 ? [(i - 1) / 3] : [])

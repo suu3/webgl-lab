@@ -4,6 +4,7 @@ import { createLabView } from '../shared/lab-view.js'
 import { catalog } from './catalog.js'
 import { patterns } from './patterns.js'
 import { simulation } from './simulation.js'
+import { jacobian } from './jacobian.js'
 import { flood } from './flood.js'
 
 let dispose
@@ -56,7 +57,7 @@ export async function startLesson(id) {
 
 export function createExperiment(id, view) {
   const { renderer, camera } = view
-  const day = id.startsWith('day') ? Number(id.slice(3, 5)) : 'foil'
+  const day = id.startsWith('day') ? Number(id.slice(3, 5)) : id
   const geometry = new THREE.PlaneGeometry(2, 2)
   const resources = [geometry]
   const mouse = uniform(new THREE.Vector2(.5, .5))
@@ -108,7 +109,8 @@ export function createExperiment(id, view) {
     }
   }
   const context = { day, p, mouse, paint, time, slider, choice, buffers, button: view.button }
-  const lesson = day === 48 || day === 49 ? flood(context)
+  const lesson = id === 'jacobian' ? jacobian(context)
+    : day === 48 || day === 49 ? flood(context)
     : day <= 47 || day === 52 || day === 53 ? simulation(context) : patterns(context)
   const display = scene(lesson.color)
   return { mouse, paint, time, lesson, display,
