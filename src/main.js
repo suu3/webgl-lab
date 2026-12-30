@@ -1,4 +1,5 @@
 import './style.css'
+import { catalog } from './lessons/december/catalog.js'
 
 const lessons = {
   'day01-uv': ['Day 1 · UV', () => import('./lessons/day01-uv')],
@@ -44,7 +45,10 @@ const lessons = {
   'day41-anisotropic-scattering': ['Day 41 · Phase Function & Anisotropic Scattering', () => import('./lessons/day41-anisotropic-scattering')],
   'day42-volumetric-god-rays': ['Day 42 · Volumetric God Rays & Light Shafts', () => import('./lessons/day42-volumetric-god-rays')],
   'day43-temporal-feedback': ['Day 43 · Temporal Feedback & Ping-Pong Buffer', () => import('./lessons/day43-temporal-feedback')],
-  'anisotropic-diffraction-grating': ['12.29 · Anisotropic Diffraction Grating', () => import('./lessons/anisotropic-diffraction-grating')],
+  ...Object.fromEntries(catalog.map(([id, title]) => [
+    id, [title, async () => (await import('./lessons/december/index.js')).startLesson(id)],
+  ])),
+  'anisotropic-diffraction-grating': ['응용 · 구면 회절 격자', () => import('./lessons/anisotropic-diffraction-grating')],
   'week02-breathing-halo': ['Week 02 · Breathing Halo', () => import('./lessons/week02-breathing-halo')],
 }
 const requested = new URLSearchParams(location.search).get('lesson')

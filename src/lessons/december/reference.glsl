@@ -1,0 +1,115 @@
+// GLSL ES 3.00 companion functions. Coordinates are bottom-up UV.
+// 44 / 52: sample the history at the departure point, then apply the brush.
+float advect(sampler2D history, vec2 p, vec2 v, float dt, float decay,
+             vec2 texel, float diffusion, float brush) {
+  vec2 q = clamp(p - v * dt, 0., 1.);
+  vec2 x = vec2(texel.x, 0.), y = vec2(0., texel.y);
+  float avg = (texture(history,q+x).r + texture(history,q-x).r
+             + texture(history,q+y).r + texture(history,q-y).r) * 0.25;
+  return max(mix(texture(history,q).r, avg, diffusion) * decay, brush);
+}
+
+// 45: values of the scalar field one epsilon away from the center.
+vec2 curl(float left, float right, float down, float up, float epsilon) {
+  return vec2(up - down, left - right) / (2. * epsilon);
+}
+
+// 46: lap = left + right + up + down - 4 * state.
+vec2 grayScott(vec2 state, vec2 lap, vec2 diffusion, float feed, float kill) {
+  float reaction = state.x * state.y * state.y;
+  vec2 change = vec2(feed * (1. - state.x) - reaction, reaction - (feed + kill) * state.y);
+  return clamp(state + diffusion * lap + change, 0., 1.);
+}
+
+// 47: count the eight wrapped neighbors before updating.
+vec2 life(vec2 state, int count, bool highLife) {
+  bool birth = count == 3 || (highLife && state.r == 0. && count == 6);
+  bool survive = state.r == 1. && count == 2;
+  return vec2(birth || survive ? 1. : 0., max(state.r, state.g * .88));
+}
+
+// 48: iterate with stride 256, 128, ..., 1 and nearest sampling.
+vec3 jumpFlood(sampler2D seeds, vec2 p, float stride) {
+  vec3 best = vec3(0.);
+  float nearest = 3.;
+  for (int i = -1; i <= 1; ++i) {
+    for (int j = -1; j <= 1; ++j) {
+      vec3 candidate = texture(seeds, p + vec2(i, j) * stride / 512.).rgb;
+      vec2 d = p - candidate.xy;
+      if (candidate.z > .5 && dot(d,d) < nearest) {
+        best = candidate;
+        nearest = dot(d,d);
+      }
+    }
+  }
+  return best;
+}
+
+// 49: apply jumpFlood to both the mask and its inverse.
+float signedPixels(vec2 p, vec2 insideSeed, vec2 outsideSeed, float radius) {
+  return 512. * (distance(p, insideSeed) - distance(p, outsideSeed)) - radius;
+}
+
+// 50 / 51: compare two nested warps with an analytic flow field.
+vec2 warp(vec2 p, float t) { return vec2(sin(12.*p.y+t), cos(9.*p.x-t)); }
+vec2 nested(vec2 p, float t, float a) {
+  vec2 q = p + a * warp(p,t);
+  return q + .5 * a * warp(q,t);
+}
+vec2 velocity(vec2 p, vec2 mouse, float t) {
+  vec2 q = 6. * p + vec2(t,-t), d = p - mouse;
+  return vec2(sin(q.x)*cos(q.y), -cos(q.x)*sin(q.y))
+       + 4. * vec2(d.y,-d.x) * exp(-20.*dot(d,d));
+}
+
+// 53: finite differences in texel units.
+vec3 emboss(float left, float right, float down, float up, float depth) {
+  return normalize(vec3(.5 * depth * vec2(left-right, down-up), 1.));
+}
+
+// 54 / 55: tangent and bitangent projections versus wavelength selection.
+float brushed(vec3 H, vec2 T, vec2 widths) {
+  vec2 q = vec2(dot(H.xy,T), dot(H.xy,vec2(-T.y,T.x))) / widths;
+  return exp(-dot(q,q));
+}
+vec3 foil(vec3 V, vec2 T, float spacing, float bandwidth) {
+  float nm = spacing * abs(dot(V.xy,T));
+  vec3 z = (nm - vec3(620.,530.,460.)) / bandwidth;
+  return exp(-z*z);
+}
+
+// 56 / 57 / 59: differentiate the continuous phase before wrapping it.
+float logPhase(vec2 d, float t) { return log2(max(length(d), .0001)) + .5*t; }
+float adaptiveLine(float q, float halfWidth) {
+  float f = max(fwidth(q), .0001);
+  float d = abs(fract(q + .5) - .5);
+  float line = 1. - smoothstep(halfWidth-.5*f, halfWidth+.5*f, d);
+  return mix(line, 2.*halfWidth, smoothstep(.25,.75,f));
+}
+vec2 portal(vec2 d, float scale) { return scale * vec2(d.x,-d.y) / max(dot(d,d), .0001); }
+
+// 58: cumulative area works for negative coordinates as well.
+float area(float q, float a) { return floor(q)*a + min(fract(q),a); }
+float pulse(float q, float duty) {
+  float w = max(fwidth(q), .0001);
+  return clamp((area(q+.5*w,duty) - area(q-.5*w,duty))/w, 0., 1.);
+}
+
+// 60 / 61: contour coordinate and signed wave amplitude.
+float lame(vec2 d, float n) {
+  vec2 powers = pow(abs(d), vec2(n));
+  return pow(powers.x + powers.y, 1./n);
+}
+float packet(float r, float radius, float sigma, float k, float phase) {
+  float d = r - radius;
+  return exp(-.5*d*d/(sigma*sigma)) * cos(k*d + phase);
+}
+
+// 12.29: directional Gaussian and cosine palette in the plane.
+vec3 directional(vec2 p, vec2 mouse, float angle, float anisotropy, float frequency, float strength) {
+  vec2 T = vec2(cos(angle), sin(angle)), d = p - mouse;
+  float u = dot(d,T), v = dot(d,vec2(-T.y,T.x));
+  float highlight = exp(-u*u*anisotropy*anisotropy - 2.*v*v);
+  vec3 spectrum = .5 + .5*cos(u*frequency + 2.*v + vec3(0.,2.094395,4.18879));
+  return .045 + highlight*(.15 + strength*spectrum);
+}

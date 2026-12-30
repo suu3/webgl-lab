@@ -3,7 +3,7 @@ import { createGratingMaterial } from './material.js'
 
 const { material, angle, spacing, anisotropy, strength, lightAngle } = createGratingMaterial()
 const dispose = await createSphereLesson({
-  title: '12.29 · Anisotropic Diffraction Grating',
+  title: '응용 · 구면 회절 격자',
   description: '구체를 드래그해 시점을 바꿔 보세요. 홈 각도를 0°에서 90°로 돌리면 색 띠가 어느 방향으로 이동하나요? 격자 간격을 두 배로 늘려 띠의 개수도 비교하세요.',
   material,
   sliders: [

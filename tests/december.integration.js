@@ -1,0 +1,90 @@
+import * as THREE from 'three/webgpu'
+import { catalog } from '../src/lessons/december/catalog.js'
+import { createExperiment } from '../src/lessons/december/index.js'
+
+// Run inside Vite. A 128-pixel RGBA8 row fits WebGPU's 256-byte row alignment.
+export async function checkDecember({ forceWebGL = false } = {}) {
+  const renderer = new THREE.WebGPURenderer({ forceWebGL })
+  await renderer.init()
+  const camera = new THREE.OrthographicCamera(-1, 1, 1, -1, .1, 10)
+  camera.position.z = 2
+  const target = new THREE.RenderTarget(128, 128, { depthBuffer: false })
+  const checks = []
+  const difference = (a, b) => a.reduce((sum, v, i) => sum + Math.abs(v - b[i]), 0)
+  try {
+    for (const [id] of catalog) {
+      const modes = new Map(), controls = new Map(), buttons = new Map()
+      const experiment = createExperiment(id, {
+        renderer, camera, button(label, action) { buttons.set(label, action) },
+        slider(label, node) { controls.set(label, node) },
+        select(label, options, change) { modes.set(label, change) },
+      })
+      const { lesson, display, mouse, time } = experiment
+      async function capture() {
+        renderer.setRenderTarget(target)
+        renderer.render(display, camera)
+        const pixels = new Uint8Array(await renderer.readRenderTargetPixelsAsync(target, 0, 0, 128, 128))
+        return pixels.filter((_, i) => i % 4 !== 3)
+      }
+      try {
+        lesson.reset?.()
+        time.value = 1.25
+        const baseline = await capture()
+        if (Math.max(...baseline) - Math.min(...baseline) < 30) throw Error(id + ': low contrast')
+        mouse.value.set(.67, .41)
+        lesson.press?.()
+        lesson.tick?.(1 / 6)
+        time.value += .2
+        if (difference(baseline, await capture()) < 100) throw Error(id + ': no change')
+        if (id.startsWith('day47')) {
+          buttons.get('글라이더')()
+          const live = pixels => Array.from(pixels).flatMap((v, i) => i % 3 === 1 && v > 100 ? [(i - 1) / 3] : [])
+          const before = live(await capture())
+          for (let i = 0; i < 4; i++) buttons.get('한 세대')()
+          const after = live(await capture())
+          const shift = renderer.backend.isWebGPUBackend ? 129 : -127
+          if (before.length !== 5 || after.length !== 5 || !before.every((v, i) => v + shift === after[i])) {
+            throw Error('Glider did not move one cell diagonally')
+          }
+        }
+        if (id.startsWith('day61')) {
+          modes.get('발원지')(1)
+          const constructive = await capture()
+          controls.get('위상차 (°)').value = 180
+          const cancelled = await capture()
+          if (Math.max(...cancelled) > 18 || Math.max(...constructive) < 100) throw Error('Interference failed')
+        }
+        checks.push(id)
+      } finally {
+        renderer.setRenderTarget(null)
+        experiment.releaseGPU()
+      }
+    }
+    return { backend: renderer.backend.isWebGPUBackend ? 'WebGPU' : 'WebGL', checks }
+  } finally {
+    target.dispose()
+    renderer.dispose()
+  }
+}
+
+export async function checkDecemberGLSL() {
+  const { default: source } = await import('../src/lessons/december/reference.glsl?raw')
+  const gl = document.createElement('canvas').getContext('webgl2')
+  const shader = gl.createShader(gl.FRAGMENT_SHADER)
+  try {
+    gl.shaderSource(shader, `#version 300 es
+precision highp float;
+${source}
+out vec4 result;
+void main() {
+  vec2 p = gl_FragCoord.xy / 128.;
+  result = vec4(directional(p, vec2(.5), .785398, 7., 18., .65), 1.);
+}`)
+    gl.compileShader(shader)
+    if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS)) throw Error(gl.getShaderInfoLog(shader))
+    return 'GLSL ES 3.00 compiled'
+  } finally {
+    gl.deleteShader(shader)
+    gl.getExtension('WEBGL_lose_context')?.loseContext()
+  }
+}

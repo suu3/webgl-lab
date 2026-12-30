@@ -52,7 +52,26 @@ npm run dev
 | 41 · Phase Function & Anisotropic Scattering | HG 위상 함수로 관찰 방향별 산란을 계산한다. g·광원 회전·시점·전방/후방 혼합을 비교한다. |
 | 42 · Volumetric God Rays & Light Shafts | 박스 안개에 창문 가시성을 곱해 빛기둥을 만든다. 창문 크기·십자 창틀·광원 방향·움직이는 먼지를 비교한다. |
 | 43 · Temporal Feedback & Ping-Pong Buffer | 두 Render Target에 이전 색상을 저장하고 잉크·Decay·UV 이동·회전을 누적한다. |
-| 12.29 · Anisotropic Diffraction Grating | 구면의 홈 방향과 격자 간격에 따라 달라지는 RGB 회절 무늬를 관찰한다. |
+| Day 44 · Diffusion & Advection | 주변 네 픽셀을 섞고 속도장을 거슬러 잉크를 읽습니다. 흐름을 끈 뒤 확산만 비교해 보세요. `?lesson=day44-diffusion-advection` |
+| Day 45 · Curl Noise & Divergence-Free Flow | 스칼라장의 중앙차분을 90° 돌립니다. 속도장 색을 확인하고 주파수를 바꿔 연기 크기를 비교하세요. `?lesson=day45-curl-noise` |
+| Day 46 · Reaction-Diffusion & Gray-Scott Model | A와 B의 반응과 확산을 반복합니다. 드래그로 B를 심고 공급률과 제거율에 따라 성장하는 무늬를 관찰하세요. `?lesson=day46-reaction-diffusion` |
+| Day 47 · Cellular Automata & Conway’s Game of Life | 여덟 이웃 중 3개가 살아 있으면 탄생하고 2~3개면 생존합니다. 셀을 찍고 한 세대씩 진행해 보세요. `?lesson=day47-game-of-life` |
+| Day 48 · Jump Flooding Algorithm & Dynamic Voronoi | 클릭해 시드를 추가하세요. 256에서 1까지 탐색 간격을 절반씩 줄여 최근접 좌표를 전파합니다. `?lesson=day48-jump-flooding` |
+| Day 49 · Dynamic SDF & Image Morphology | 내부와 외부 거리의 차로 부호 거리를 구합니다. 커서를 좌우로 움직여 실루엣을 침식하거나 팽창시키세요. `?lesson=day49-dynamic-sdf` |
+| Day 50 · Nested Domain Warping & Iridescent Flow | 마우스 주변에서 두 번 좌표를 뒤틉니다. 두 번째 변형의 강도를 0으로 줄여 색 띠를 비교하세요. `?lesson=day50-nested-warping` |
+| Day 51 · Curl Field & Organic Flow | 흐름 함수의 편미분으로 속도를 만듭니다. 커서를 옮겨 잉크 띠가 휘어지는 방향을 살펴보세요. `?lesson=day51-curl-field` |
+| Day 52 · Semi-Lagrangian Advection & Ink Feedback | 드래그로 그린 잉크를 이전 위치에서 다시 읽습니다. 감쇠율을 0으로 낮추고 이동만 관찰하세요. `?lesson=day52-semi-lagrangian` |
+| Day 53 · Finite Difference & Ink Emboss | 잉크 밀도의 중앙차분으로 법선을 만듭니다. 잉크를 그린 뒤 빛의 방향을 뒤집어 요철을 비교하세요. `?lesson=day53-ink-emboss` |
+| Day 54 · Anisotropic Specular & Brushed Metal | 반각 벡터를 두 축에 투영합니다. 폭을 같게 맞춰 원형 반사와 길쭉한 금속 광택을 비교하세요. `?lesson=day54-brushed-metal` |
+| Day 55 · Diffraction Grating & Spectral Foil | 시선의 투영값으로 파장을 추정합니다. 간격과 결 방향을 바꿔 포일 위 색 띠의 움직임을 살펴보세요. `?lesson=day55-spectral-foil` |
+| Day 56 · Log-Polar Mapping & Infinite Zoom | log₂(r)의 한 주기는 반지름 두 배에 해당합니다. 소실점을 옮기고 고리와 나선의 움직임을 비교하세요. `?lesson=day56-log-polar` |
+| Day 57 · Screen-space Derivatives & Adaptive Antialiasing | 반복 전 위상의 fwidth로 선 폭을 조절합니다. 격자와 고리에서 중심부의 깜빡임을 비교하세요. `?lesson=day57-adaptive-aa` |
+| Day 58 · Analytic Box Filtering & Periodic Pulse | 픽셀 양끝의 누적 면적 차를 폭으로 나눕니다. 밀도를 1000으로 높이면 밝기가 점유율에 가까워집니다. `?lesson=day58-box-filter` |
+| Day 59 · Möbius Transformation & Conformal Portal | 복소수 역수로 격자를 원호로 휩니다. 커서 근처의 고밀도 선을 필터 전후로 비교하세요. `?lesson=day59-mobius` |
+| Day 60 · Superellipse Morphing & Lamé Curves | 마우스를 좌우로 움직여 지수 n을 1에서 8로 바꿉니다. 마름모와 원, 둥근 사각형의 축 반경을 비교하세요. `?lesson=day60-superellipse` |
+| Day 61 · Gaussian Wave Packets & Interference | 부호가 있는 두 파동을 합친 뒤 제곱합니다. 발원지를 겹치고 위상을 180° 바꿔 상쇄를 확인하세요. `?lesson=day61-wave-packets` |
+| 12.29 · Anisotropic Diffraction Grating | 두 축에 투영한 UV로 가우시안 광택과 코사인 팔레트를 합성합니다. 마우스를 움직이며 결의 방향과 곡률을 바꿔 보세요. `?lesson=directional-diffraction` |
+| 응용 · 구면 회절 격자 | 구면의 홈 방향과 격자 간격에 따라 달라지는 RGB 회절 무늬를 관찰한다. |
 | Week 02 · Breathing Halo | 원 → 호흡 → 링·발광으로 확장한다. `uniform`으로 시간·마우스 좌표를 전달해 포인터 근처를 변형한다. |
 
 각 레슨은 `src/lessons/`에 있다. Day 4~43은 `index.js`가 TSL 실행본이고 GLSL 비교본이 함께 있다.
@@ -188,9 +207,53 @@ Day 43은 `?lesson=day43-temporal-feedback`에서 선택한다. 두 Half-Float R
 
 `tests/temporal.integration.js`의 `checkTemporal()`은 실제 Half-Float 픽셀로 초기화·잉크 입력·.98 감쇠·시간 보정·UV 이동/회전·지우기·리사이즈를 검사한다. `fragment.glsl`은 선형 Feedback 패스의 비교본으로 uniform과 별도 타깃 교환 루프를 직접 연결하며, 화면 출력 패스에서만 색 공간 변환을 적용한다.
 
-## 2026.12.29 · Anisotropic Diffraction Grating
+## Day 44~61 · 12월 실습
 
-[공유 레슨](https://chatgpt.com/share/6b34224b-0fb0-83ee-9530-34e552598bec)의 Day 번호가 미정이라 날짜로 등록했다. 개발 서버에서 `?lesson=anisotropic-diffraction-grating`을 연다. 구체를 드래그하면 시점이 바뀌고 휠·핀치로 확대할 수 있다. 초기화는 시점과 슬라이더를 함께 복원한다.
+상단 메뉴를 아래로 스크롤하거나 표에 있는 `?lesson=...`을 개발 서버 주소 뒤에 붙인다. 캔버스는 정사각형이며 마우스와 터치 좌표를 왼쪽 아래가 원점인 UV로 변환한다. **일시정지**는 시간과 자동 갱신을 멈춘다. 정지 중에도 매개변수 변경, 시드 추가, 한 단계 진행이 가능하다. **초기화**는 제어값, 시점에 해당하는 포인터 위치, 시간과 버퍼 상태를 복원한다.
+
+### 상태를 저장하는 실습
+
+- **Day 44~45**에서 화면을 드래그해 잉크를 그린다. Day 44에서 확산만 선택해 확산을 0과 1로 비교한 후 소용돌이와 불규칙 흐름으로 전환한다. Day 45는 스칼라장을 네 번 읽어 중앙차분을 구하고 기울기를 90° 회전한다. 속도장 표시에서 두 성분의 부호를 색으로 확인한다.
+- **Day 46**의 R과 G는 두 물질의 농도다. 기본 F/K는 0.055/0.062다. 0.035/0.065와 0.025/0.060도 비교한다. 공간 변화를 키우면 위치에 따라 F가 달라진다. 반복 횟수는 렌더 프레임당 계산 단계 수다.
+- **Day 47**은 128×128 순환 격자다. 일시정지하고 글라이더를 누른 다음 한 세대를 네 번 누른다. 모양을 유지하며 대각선으로 한 칸 이동한다. HighLife에서는 이웃이 6개인 빈 셀도 탄생한다. 잔상 모드는 생존 여부와 별도로 G 채널의 흔적을 보여 준다.
+- **Day 48~49**는 512×512에서 JFA로 최근접 시드를 근사한다. 한 패스에 3×3 후보를 읽고 간격을 256부터 1까지 줄인다. Day 48의 포인터 추적 모드에서는 움직이는 시드가 영역을 다시 나눈다. Day 49는 꽃 모양 이진 마스크와 그 반전에 각각 JFA를 적용한다. 내부까지의 거리에서 외부까지의 거리를 빼면 내부가 음수다. 팽창을 -10, 0, 10px로 비교한다.
+- **Day 52~53**은 512×512 밀도를 역추적한다. 한 단계마다 `max(D(p−vΔt) × exp(−λΔt), brush)`를 저장한다. Day 53에서는 밀도 차분으로 법선을 만들어 조명에만 사용한다. 일시정지 후 광원 각도를 180° 돌려 경계의 명암을 비교한다.
+
+### 좌표 변환과 필터링
+
+- **Day 50~51**은 매 프레임 원래 패턴을 새 좌표에서 읽는다. Day 50의 두 번째 변형을 0과 1로 비교한다. Day 51의 역추적을 0으로 두면 직선 띠가 돌아온다. 회전을 음수로 바꾸면 포인터 주변에서 휘어지는 방향이 바뀐다.
+- **Day 54~55**에서는 금속 표면의 광택 폭과 색 분리를 각각 다룬다. Day 54에서 두 축의 폭을 0.2로 맞춘 다음 0.08과 0.35로 바꾼다. Day 55에서는 격자 간격을 800과 1200nm로 바꾸고 각도를 90° 돌린다. RGB 세 파장에 대한 가우시안 응답을 사용한다.
+- **Day 56~59**에서 반복 패턴의 경계를 비교한다. Day 56은 반지름이 절반이 될 때마다 같은 위상을 반복한다. Day 57은 반복 전 좌표의 `fwidth`로 전이 폭을 정한다. Day 58은 누적 면적 `F(q)=floor(q)×a+min(fract(q),a)`의 양끝 차를 픽셀 폭으로 나눈다. Day 59는 복소수 역수로 격자를 휘고 원점 주변을 가린다.
+- **Day 60~61**에서 지수와 위상의 영향을 분리해 본다. Day 60은 수동 지수 1, 2, 8에서 세 겹 윤곽의 축 반경을 비교한다. Day 61은 발원지를 겹치고 위상차를 0°와 180°로 전환한다. 폭 σ를 바꿔도 파수는 그대로다.
+
+### 12월 23~29일 응용·복습
+
+[공유 대화](https://chatgpt.com/share/6b34224b-0fb0-83ee-9530-34e552598bec)의 후속 실습은 학습 기록의 분류에 따라 기존 회차와 연결했다. 12월 23일의 나선은 Day 56의 복습으로 두고 Day 62는 비워 두었다.
+
+| 날짜 | 실행 위치 | 비교할 내용 |
+| --- | --- | --- |
+| 12.23 | Day 56 → 패턴 → 나선 | 각도를 더한 고리가 이음새 없이 연결되는지 확인한다. |
+| 12.24 | Day 55 | 포일의 격자 방향과 색 띠가 함께 회전한다. |
+| 12.25 | Day 54 | 두 축의 반사 폭과 금속 결 주파수를 조절한다. |
+| 12.26 | Day 57 → 패턴 → 적응형 격자 | 휘어진 격자에서 필터를 끄고 켠다. Day 58의 면적 평균과 비교한다. |
+| 12.27 | Day 56 → 패턴 → 무한 나선 | 일반 극좌표로 전환해 중심 근처 간격을 비교한다. |
+| 12.28 | Day 61 → 형태 → 홀로그램 간섭 | 감쇠와 RGB 파수 차이를 조절한다. 파동 간섭으로 카스틱스처럼 보이는 무늬를 만든다. |
+| 12.29 | 12.29 · Anisotropic Diffraction Grating | Day 54와 55의 응용이다. UV의 두 축에 방향성 가우시안과 코사인 팔레트를 합성한다. 금속 결과 곡률을 올려 비교한다. |
+
+[TSL 시뮬레이션](src/lessons/december/simulation.js), [JFA](src/lessons/december/flood.js), [패턴](src/lessons/december/patterns.js)의 핵심 수식을 [GLSL ES 3.00 비교 함수](src/lessons/december/reference.glsl)와 함께 읽을 수 있다. GLSL 파일은 함수 모음이며 렌더 타깃 교환과 입력 전달은 실행본에서 담당한다.
+
+개발 서버의 브라우저 콘솔에서 다음을 실행한다. [통합 테스트](tests/december.integration.js)는 각 화면의 출력과 입력·시간에 따른 픽셀 변화, 글라이더의 이동, 파동의 위상 상쇄를 검사한다. GLSL 검사는 별도로 컴파일만 확인한다.
+
+```js
+const { checkDecember, checkDecemberGLSL } = await import('/tests/december.integration.js')
+await checkDecember()
+await checkDecember({ forceWebGL: true })
+await checkDecemberGLSL()
+```
+
+## 응용 · 구면 회절 격자
+
+기존 구체 실습은 별도 응용으로 유지한다. 개발 서버에서 `?lesson=anisotropic-diffraction-grating`을 연다. 구체를 드래그하면 시점이 바뀌고 휠·핀치로 확대할 수 있다. 초기화는 시점과 슬라이더를 함께 복원한다.
 
 1. 홈 각도를 0°에서 90°로 바꾼다. 0°에서는 홈이 경선을 따라가며 색이 가로 방향으로 변한다. 90°에서는 색이 세로 방향으로 변한다.
 2. 격자 간격을 800 → 1600 → 3200 nm로 늘린다. 같은 각도 범위 안에서 밝은 띠가 더 자주 반복된다.
