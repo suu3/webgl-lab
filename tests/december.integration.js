@@ -36,6 +36,35 @@ export async function checkDecember({ forceWebGL = false } = {}) {
         lesson.tick?.(1 / 6)
         time.value += .2
         if (difference(baseline, await capture()) < 100) throw Error(id + ': no change')
+        if (id === 'day62-barycentric') {
+          modes.get('표시')(1)
+          const rgb = await capture()
+          for (let i = 0; i < rgb.length; i += 3) {
+            if (Math.abs(rgb[i] + rgb[i+1] + rgb[i+2] - 255) > 2) throw Error('Barycentric sum')
+          }
+          modes.get('표시')(0)
+          modes.get('두께 기준')(1)
+          modes.get('맥동')(1)
+          const first = await capture()
+          time.value += 1
+          if (difference(first, await capture()) < 1000) throw Error('Wire pulse')
+        }
+        if (id === 'organic-superellipse') {
+          modes.get('형태')(1)
+          const area = async () => (await capture()).filter((v, i) => i % 3 === 2 && v > 50).length
+          let previous = 0
+          for (const n of [.5, 1, 2, 4, 8]) {
+            controls.get('공통 / X 지수').value = n
+            const next = await area()
+            if (next <= previous) throw Error('Lamé area at n=' + n)
+            previous = next
+          }
+          modes.get('형태')(2)
+          if (await area() >= previous) throw Error('Independent Y exponent')
+          const raw = await capture()
+          modes.get('경계')(1)
+          if (difference(raw, await capture()) < 1000) throw Error('Pixel boundary')
+        }
         if (id === 'jacobian') {
           mouse.value.set(.5, .5)
           const mode = modes.get('표시')

@@ -72,6 +72,8 @@ npm run dev
 | Day 61 · Gaussian Wave Packets & Interference | 부호가 있는 두 파동을 합친 뒤 제곱합니다. 발원지를 겹치고 위상을 180° 바꿔 상쇄를 확인하세요. `?lesson=day61-wave-packets` |
 | 12.29 · Anisotropic Diffraction Grating | 두 축에 투영한 UV로 가우시안 광택과 코사인 팔레트를 합성합니다. 마우스를 움직이며 결의 방향과 곡률을 바꿔 보세요. `?lesson=directional-diffraction` |
 | 12.30 · Jacobian & Local Area Distortion | 국소 면적 변화에 따른 집광과 RGB 분리를 관찰하고 해석식과 중앙차분을 비교한다. `?lesson=jacobian` |
+| Day 62 · Barycentric Coordinates & Procedural Wireframe | 삼각형의 세 가중치로 발광 모서리를 만든다. `?lesson=day62-barycentric` |
+| 01.01 · Superellipse & Lamé Curve | Day 60 응용으로 채운 초타원의 자동 변형과 축별 지수를 비교한다. `?lesson=organic-superellipse` |
 | 응용 · 구면 회절 격자 | 구면의 홈 방향과 격자 간격에 따라 달라지는 RGB 회절 무늬를 관찰한다. |
 | Week 02 · Breathing Halo | 원 → 호흡 → 링·발광으로 확장한다. `uniform`으로 시간·마우스 좌표를 전달해 포인터 근처를 변형한다. |
 
@@ -229,7 +231,7 @@ Day 43은 `?lesson=day43-temporal-feedback`에서 선택한다. 두 Half-Float R
 
 ### 12월 23~29일 응용·복습
 
-[공유 대화](https://chatgpt.com/share/6b34224b-0fb0-83ee-9530-34e552598bec)의 후속 실습은 학습 기록의 분류에 따라 기존 회차와 연결했다. 12월 23일의 나선은 Day 56의 복습으로 두고 Day 62는 비워 두었다.
+[공유 대화](https://chatgpt.com/share/6b34224b-0fb0-83ee-9530-34e552598bec)의 후속 실습은 학습 기록의 분류에 따라 기존 회차와 연결했다. 12월 23일의 나선은 Day 56의 복습으로 두고 12월 31일의 무게중심 좌표 실습을 Day 62로 등록했다.
 
 | 날짜 | 실행 위치 | 비교할 내용 |
 | --- | --- | --- |
@@ -259,6 +261,16 @@ await checkDecemberGLSL()
 1. **면적 변화**에서 강도 0은 균일하다. 기본 강도 0.55에서는 중심 면적비가 0.2025가 된다. 강도를 1보다 크게 올리면 방향이 뒤집힌 분홍색 고리가 나타난다.
 2. **RGB 분리**에서 채널별 강도 차를 0과 0.04로 바꿔 격자 경계를 비교한다.
 3. **행렬식**을 중앙차분으로 바꾸면 가로·세로로 ±h 떨어진 네 점에서 변환을 평가한다. **절대 오차 ×100**에서 h를 0.001에서 0.05로 늘리며 두 방식의 차이를 관찰한다.
+
+## 2026.12.31 · Day 62 · Barycentric Coordinates & Procedural Wireframe
+
+`?lesson=day62-barycentric`에서 각 셀을 x+y=1로 나눈다. 아래쪽 가중치는 (1−x−y, x, y), 위쪽은 (x+y−1, 1−x, 1−y)다. RGB 표시에서 합이 1인 세 성분이 꼭짓점마다 다른 색을 만든다. 결정체 표시로 돌아와 포인터를 움직이고 맥동을 켜서 선의 밝기와 두께를 변화시킨다. 밀도 5와 15에서 두께 기준을 바꿔 비교한다. 화면 픽셀 모드는 셀 경계의 불연속을 피하려고 분할 전 좌표에 `fwidth`를 적용한다.
+
+## 2027.01.01 · Superellipse & Lamé Curve
+
+`?lesson=organic-superellipse`는 Day 60의 윤곽 실습을 내부 채색과 포인터 조명으로 확장한다. 자동 모드는 지수 `2.5 + 2 sin(t)`와 회전각 `0.15t`를 사용한다. 공통 지수를 0.5, 1, 2, 4, 8로 바꿔 오목한 별 모양부터 둥근 사각형까지 비교한다. 축별 모드에서 X=4, Y=1.2로 설정하면 좌우·상하 대칭은 유지하면서 축마다 곡률이 달라진다. 화면 픽셀 경계는 `f = |x|^nx + |y|^ny − 1`을 `max(fwidth(f), 0.00001)`로 나눠 전이 폭을 보정한다.
+
+두 레슨의 [TSL 실행본](src/lessons/december/wireframe.js)과 [GLSL 비교 함수](src/lessons/december/reference.glsl)는 위의 `checkDecember`와 `checkDecemberGLSL` 검사 대상에 포함된다.
 
 ## 응용 · 구면 회절 격자
 

@@ -147,3 +147,31 @@ vec3 jacobianView(vec2 p, vec2 mouse, float k, float radius, float h,
   if (mode == 4) return vec3(min(100.*abs(estimate-analytic), 1.));
   return surface + glow * vec3(.55,.76,.85);
 }
+
+// Day 62. Use pulse = 1 for a static wire or 1 + .4*sin(3*t).
+vec3 crystal(vec2 uv, vec2 mouse, float density, float width, float glow,
+             float pulse, bool pixels, bool debugRGB) {
+  vec2 tiled = uv*density, p = fract(tiled);
+  float sum = p.x+p.y, side = step(1.,sum);
+  vec3 bary = mix(vec3(1.-sum,p),vec3(sum-1.,1.-p),side);
+  vec3 aa = max(fwidth(vec3(tiled.x+tiled.y,tiled)),vec3(.00001))*width*pulse/.04;
+  vec3 edges = smoothstep(.5*aa,1.5*aa,bary);
+  float edge = pixels ? 1.-min(edges.x,min(edges.y,edges.z))
+                      : 1.-smoothstep(0.,width*pulse,min(bary.x,min(bary.y,bary.z)));
+  float shade = .04 + .04*sin(dot(floor(tiled),vec2(1.8,2.3))+side*2.);
+  return debugRGB ? bary : vec3(.025,.035,.08)+bary*vec3(.13,.19,.24)
+         + shade + edge*exp(-5.*distance(uv,mouse))*glow*pulse;
+}
+
+// 01.01. Automatic mode uses n = vec2(2.5 + 2*sin(t)), angle = .15*t.
+vec3 organicSurface(vec2 uv, vec2 mouse, vec2 n, float angle, float aspect, float softness, bool pixels) {
+  float c = cos(angle), s = sin(angle);
+  vec2 q = mat2(c,-s,s,c)*((uv-.5)*3.);
+  q.x /= aspect;
+  vec2 powers = pow(abs(q),n);
+  float f = powers.x+powers.y-1., d = f/max(fwidth(f),.00001);
+  float mask = 1.-(pixels ? smoothstep(-.5,.5,d) : smoothstep(-softness,softness,f));
+  float edge = pixels ? 1.-smoothstep(1.,2.,abs(d)) : exp(-15.*abs(f));
+  vec3 fill = vec3(.10,.16,.27)+vec3(.36,.39,.42)*exp(-4.*distance(uv,mouse));
+  return vec3(.018,.025,.045)+mask*fill+edge*vec3(.18,.24,.30);
+}

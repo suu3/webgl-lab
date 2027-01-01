@@ -19,4 +19,6 @@ export const catalog = [
   ["day61-wave-packets", "Day 61 · Gaussian Wave Packets & Interference", "부호가 있는 두 파동을 합친 뒤 제곱합니다. 발원지를 겹치고 위상을 180° 바꿔 상쇄를 확인하세요."],
   ["directional-diffraction", "12.29 · Anisotropic Diffraction Grating", "두 축에 투영한 UV로 가우시안 광택과 코사인 팔레트를 합성합니다. 마우스를 움직이며 결의 방향과 곡률을 바꿔 보세요."],
   ["jacobian", "12.30 · Jacobian & Local Area Distortion", "포인터로 격자를 변형하세요. 면적 변화에서 청록은 압축, 주황은 팽창, 분홍은 방향 반전입니다. 차분 간격을 키우며 절대 오차를 비교하세요."],
+  ["day62-barycentric", "Day 62 · Barycentric Coordinates & Procedural Wireframe", "포인터를 옮겨 모서리를 밝히세요. RGB로 세 가중치를 확인하고 밀도 5와 15에서 화면 픽셀 두께를 비교하세요."],
+  ["organic-superellipse", "01.01 · Superellipse & Lamé Curve", "Day 60 응용 · 포인터로 조명을 옮기세요. 공통 지수를 0.5로 낮추거나 축별 지수를 선택해 윤곽 변화를 비교하세요."],
 ]

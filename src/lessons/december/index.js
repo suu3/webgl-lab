@@ -4,6 +4,7 @@ import { createLabView } from '../shared/lab-view.js'
 import { catalog } from './catalog.js'
 import { patterns } from './patterns.js'
 import { simulation } from './simulation.js'
+import { wireframe, organicSurface } from './wireframe.js'
 import { jacobian } from './jacobian.js'
 import { flood } from './flood.js'
 
@@ -110,6 +111,8 @@ export function createExperiment(id, view) {
   }
   const context = { day, p, mouse, paint, time, slider, choice, buffers, button: view.button }
   const lesson = id === 'jacobian' ? jacobian(context)
+    : day === 62 ? wireframe(context)
+    : id === 'organic-superellipse' ? organicSurface(context)
     : day === 48 || day === 49 ? flood(context)
     : day <= 47 || day === 52 || day === 53 ? simulation(context) : patterns(context)
   const display = scene(lesson.color)
