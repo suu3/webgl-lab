@@ -14,7 +14,7 @@ export async function checkDecember({ forceWebGL = false } = {}) {
   try {
     for (const [id] of catalog) {
       const modes = new Map(), controls = new Map(), buttons = new Map()
-      const experiment = createExperiment(id, {
+      const experiment = await createExperiment(id, {
         renderer, camera, button(label, action) { buttons.set(label, action) },
         slider(label, node) { controls.set(label, node) },
         select(label, options, change) { modes.set(label, change) },
@@ -36,6 +36,24 @@ export async function checkDecember({ forceWebGL = false } = {}) {
         lesson.tick?.(1 / 6)
         time.value += .2
         if (difference(baseline, await capture()) < 100) throw Error(id + ': no change')
+        if (id === 'mobius-remap') {
+          const strength = controls.get('왜곡 강도')
+          strength.value = 0
+          const identity = await capture()
+          mouse.value.set(.5, .5)
+          strength.value = .65
+          if (difference(identity, await capture())) throw Error('Centered coefficient must be identity')
+          modes.get('패턴')(1)
+          if (difference(identity, await capture()) < 10000) throw Error('Missing concentric rings')
+          modes.get('계수')(1)
+          const rings = await capture()
+          time.value += .5
+          if (difference(rings, await capture()) < 10000) throw Error('Coefficient did not rotate')
+          modes.get('패턴')(2)
+          const clamped = await capture()
+          modes.get('이미지 경계')(1)
+          if (difference(clamped, await capture()) < 10000) throw Error('Texture wrapping unchanged')
+        }
         if (id === 'day62-barycentric') {
           modes.get('표시')(1)
           const rgb = await capture()

@@ -175,3 +175,19 @@ vec3 organicSurface(vec2 uv, vec2 mouse, vec2 n, float angle, float aspect, floa
   vec3 fill = vec3(.10,.16,.27)+vec3(.36,.39,.42)*exp(-4.*distance(uv,mouse));
   return vec3(.018,.025,.045)+mask*fill+edge*vec3(.18,.24,.30);
 }
+
+// 01.02. Pass (mouse - .5)*2 or vec2(cos(time),sin(time)) as direction.
+// Use a bottom-up sampler and select clamp or repeat on the texture.
+vec3 mobiusView(vec2 uv, vec2 direction, float strength, float density,
+                int pattern, sampler2D illustration) {
+  vec2 z = (uv - .5)*3., c = direction*strength;
+  vec2 b = vec2(1. + c.x*z.x - c.y*z.y, c.x*z.y + c.y*z.x);
+  float norm2 = dot(b,b);
+  vec2 w = vec2(dot(z,b), z.y*b.x - z.x*b.y) / max(norm2,.0001);
+  float fade = smoothstep(0.,.25,norm2);
+  if (pattern == 2) return texture(illustration, w/3. + .5).rgb * fade;
+  float k = 3.14159265*density;
+  vec2 lines = abs(cos(w*k));
+  float shape = pattern == 1 ? abs(cos(length(w)*k)) : max(lines.x,lines.y);
+  return (vec3(.025,.035,.065) + vec3(.44,.64,.78)*pow(shape,18.))*fade;
+}

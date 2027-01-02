@@ -5,6 +5,7 @@ import { catalog } from './catalog.js'
 import { patterns } from './patterns.js'
 import { simulation } from './simulation.js'
 import { wireframe, organicSurface } from './wireframe.js'
+import { mobius } from './mobius.js'
 import { jacobian } from './jacobian.js'
 import { flood } from './flood.js'
 
@@ -15,7 +16,7 @@ export async function startLesson(id) {
   const [, title, note] = catalog.find(row => row[0] === id)
   const view = await createLabView(title, note)
   const { renderer, camera, canvas } = view
-  const { mouse, paint, time, lesson, display, releaseGPU } = createExperiment(id, view)
+  const { mouse, paint, time, lesson, display, releaseGPU } = await createExperiment(id, view)
   let paused = false
   view.select('재생', [['play', '재생'], ['pause', '일시정지']], value => { paused = value === 'pause' })
   function release() { paint.value = 0 }
@@ -56,7 +57,7 @@ export async function startLesson(id) {
   }
 }
 
-export function createExperiment(id, view) {
+export async function createExperiment(id, view) {
   const { renderer, camera } = view
   const day = id.startsWith('day') ? Number(id.slice(3, 5)) : id
   const geometry = new THREE.PlaneGeometry(2, 2)
@@ -110,13 +111,14 @@ export function createExperiment(id, view) {
     }
   }
   const context = { day, p, mouse, paint, time, slider, choice, buffers, button: view.button }
-  const lesson = id === 'jacobian' ? jacobian(context)
+  const lesson = id === 'mobius-remap' ? await mobius(context)
+    : id === 'jacobian' ? jacobian(context)
     : day === 62 ? wireframe(context)
     : id === 'organic-superellipse' ? organicSurface(context)
     : day === 48 || day === 49 ? flood(context)
     : day <= 47 || day === 52 || day === 53 ? simulation(context) : patterns(context)
   const display = scene(lesson.color)
   return { mouse, paint, time, lesson, display,
-    releaseGPU() { resources.forEach(resource => resource.dispose()) },
+    releaseGPU() { lesson.dispose?.(); resources.forEach(resource => resource.dispose()) },
   }
 }

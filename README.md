@@ -74,6 +74,7 @@ npm run dev
 | 12.30 · Jacobian & Local Area Distortion | 국소 면적 변화에 따른 집광과 RGB 분리를 관찰하고 해석식과 중앙차분을 비교한다. `?lesson=jacobian` |
 | Day 62 · Barycentric Coordinates & Procedural Wireframe | 삼각형의 세 가중치로 발광 모서리를 만든다. `?lesson=day62-barycentric` |
 | 01.01 · Superellipse & Lamé Curve | Day 60 응용으로 채운 초타원의 자동 변형과 축별 지수를 비교한다. `?lesson=organic-superellipse` |
+| 01.02 · Möbius Transformation | Day 59 응용으로 복소수 계수를 조절해 격자·동심원·일러스트를 변환한다. `?lesson=mobius-remap` |
 | 응용 · 구면 회절 격자 | 구면의 홈 방향과 격자 간격에 따라 달라지는 RGB 회절 무늬를 관찰한다. |
 | Week 02 · Breathing Halo | 원 → 호흡 → 링·발광으로 확장한다. `uniform`으로 시간·마우스 좌표를 전달해 포인터 근처를 변형한다. |
 
@@ -271,6 +272,16 @@ await checkDecemberGLSL()
 `?lesson=organic-superellipse`는 Day 60의 윤곽 실습을 내부 채색과 포인터 조명으로 확장한다. 자동 모드는 지수 `2.5 + 2 sin(t)`와 회전각 `0.15t`를 사용한다. 공통 지수를 0.5, 1, 2, 4, 8로 바꿔 오목한 별 모양부터 둥근 사각형까지 비교한다. 축별 모드에서 X=4, Y=1.2로 설정하면 좌우·상하 대칭은 유지하면서 축마다 곡률이 달라진다. 화면 픽셀 경계는 `f = |x|^nx + |y|^ny − 1`을 `max(fwidth(f), 0.00001)`로 나눠 전이 폭을 보정한다.
 
 두 레슨의 [TSL 실행본](src/lessons/december/wireframe.js)과 [GLSL 비교 함수](src/lessons/december/reference.glsl)는 위의 `checkDecember`와 `checkDecemberGLSL` 검사 대상에 포함된다.
+
+## 2027.01.02 · Möbius Transformation
+
+`?lesson=mobius-remap`에서 Day 59의 복소수 역수를 분수 변환으로 확장한다. `z = 3(uv − 0.5)`, `c = 2(마우스 − 0.5) × 강도`로 두고 `w = z/(1 + cz)`를 계산한다. 분모의 켤레를 곱한 뒤 제곱 크기를 최소 0.0001로 제한하고 특이점 부근을 어둡게 한다.
+
+1. 포인터를 중앙으로 옮기거나 강도를 0으로 설정하면 원래 격자가 보인다. 기본 강도 0.65에서 동심원으로 전환하고 포인터를 움직여 간격을 비교한다.
+2. 자동 회전은 `c = 강도 × (cos(t), sin(t))`를 사용한다. 일시정지하면 같은 변환에서 패턴을 바꿀 수 있다.
+3. 일러스트는 [기존 이미지](public/textures/sample.svg)를 `w/3 + 0.5`에서 샘플링한다. 범위를 벗어난 좌표에서 고정은 끝 색을 늘리고 반복은 그림을 다시 이어 붙인다. 밀도는 격자와 동심원에만 적용된다.
+
+[TSL 실행본](src/lessons/december/mobius.js)과 [GLSL 비교 함수](src/lessons/december/reference.glsl)의 검사는 `checkDecember`와 `checkDecemberGLSL`에 포함된다.
 
 ## 응용 · 구면 회절 격자
 
